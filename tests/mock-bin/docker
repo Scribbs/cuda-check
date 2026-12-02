@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Mock docker CLI for tests (NOT a real tool). It fakes the registry and executes the
+# script's real in-container probe against generated CUDA fixture directories.
+#
+# Fake tags (CUDA "version" part of the tag):
+#   99.0.0  manifest not found          98.0.0  driver too old at container start
+#   97.0.0  pull fails (network)        96.0.0  amd64-only tag
+#   95.0.0  no version files (env CUDA_VERSION fallback only)
+#   94.0.0  nvidia-smi fails inside container
+#   10.2.89-style "10.*"  legacy layout: version.txt only
+#   anything else: modern layout with version.json
+set -u
+STATE="${MOCK_STATE_DIR:-${TMPDIR:-/tmp}/mock-docker-state}"
+mkdir -p "$STATE"
+cmd="${1:-}"; shift || true
+
+tag_ver() { local t=${1##*:}; echo "${t%%-*}"; }
+
+case "$cmd" in
+  info) exit 0 ;;
+  version) echo "27.3.1"; exit 0 ;;
+  manifest)
+    image="${*: -1}"; ver=$(tag_ver "$image")
+    case "$ver" in
+      99.0.0) echo "no such manifest: docker.io/$image" >&2; exit 1 ;;
+      96.0.0) printf '{"manifests":[{"platform":{"architecture": "amd64","os":"linux"}},{"platform":{"architecture": "unknown","os":"unknown"}}]}\n' ;;
+      *) printf '{\n "manifests": [\n  {"platform": {\n   "architecture": "amd64",\n   "os": "linux"}},\n  {"platform": {\n   "architecture": "arm64",\n   "os": "linux"}}\n ]\n}\n' ;;
+    esac
+    exit 0 ;;
+  pull)
+    plat=""; while [ $# -gt 1 ]; do [ "$1" = "--platform" ] && plat=$2 && shift; shift; done
+    image="$1"; ver=$(tag_ver "$image")
+    if [ "$ver" = 97.0.0 ]; then echo "Error response from daemon: Get \"https://registry-1.docker.io/v2/\": net/http: request canceled" >&2; exit 1; fi
+    echo "${plat#linux/}" > "$STATE/$(echo "$image" | tr '/:' '__')"
+    echo "Status: Downloaded newer image for $image"; exit 0 ;;
+  image)
+    shift   # "inspect"
+    fmt=""; if [ "${1:-}" = "--format" ]; then fmt=$2; shift 2; fi
+    image="$1"; f="$STATE/$(echo "$image" | tr '/:' '__')"
+    [ -f "$f" ] || exit 1
+    [ -n "$fmt" ] && cat "$f"
+    exit 0 ;;
+  rmi) rm -f "$STATE/$(echo "$1" | tr '/:' '__')"; exit 0 ;;
+  run)
+    plat=""; gpus=0; envs=(); image=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --rm) shift ;;
+        --platform) plat=$2; shift 2 ;;
+        --gpus) gpus=1; shift 2 ;;
+        -e) envs+=("$2"); shift 2 ;;
+        *) image=$1; shift; break ;;
+      esac
+    done
+    [ "$1" = sh ] && [ "$2" = -c ] || { echo "mock: unexpected run args" >&2; exit 125; }
+    probe=$3; ver=$(tag_ver "$image")
+    if [ "$ver" = 98.0.0 ] && [ "$gpus" = 1 ]; then
+      echo "docker: Error response from daemon: failed to create task: nvidia-container-cli: requirement error: unsatisfied condition: cuda>=98.0, please update your driver to a newer version" >&2
+      exit 125
+    fi
+    fix=$(mktemp -d); trap 'rm -rf "$fix"' EXIT
+    case "$ver" in
+      95.0.0) : ;;
+      10.*) printf 'CUDA Version %s\n' "$ver" > "$fix/version.txt" ;;
+      *) printf '{\n   "cuda" : {\n      "name" : "CUDA SDK",\n      "version" : "%s"\n   },\n   "cuda_cccl" : {\n      "name" : "CUDA C++ Core Compute Libraries",\n      "version" : "12.4.99"\n   }\n}\n' "$ver" > "$fix/version.json" ;;
+    esac
+    mocks=$(cd "$(dirname "$0")" && pwd)
+    runenv=(env "CUDA_VERSION=$ver" "CTM_CUDA_HOME=$fix" "PATH=$mocks:/usr/bin:/bin")
+    [ "$ver" = 94.0.0 ] && runenv+=(MOCK_NO_GPU=1)
+    for e in "${envs[@]}"; do runenv+=("$e"); done
+    "${runenv[@]}" sh -c "$probe"
+    exit $? ;;
+  *) echo "mock docker: unsupported command $cmd" >&2; exit 1 ;;
+esac

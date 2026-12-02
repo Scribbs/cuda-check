@@ -1,0 +1,9 @@
+version,image,arch,platforms_in_tag,host_driver,driver_max_cuda,container_toolkit_cuda,toolkit_source,status,notes
+"12.4.1","nvidia/cuda:12.4.1-base-ubuntu22.04","amd64","amd64+arm64","580.65.06","","","","PULL_OK","cross-arch (host is arm64): manifest + pull only; a GPU run needs a native amd64 host"
+"12.4.1","nvidia/cuda:12.4.1-base-ubuntu22.04","arm64","amd64+arm64","580.65.06","13.0","12.4.1","version.json","PASS",""
+"12.6.3","nvidia/cuda:12.6.3-base-ubuntu22.04","amd64","amd64+arm64","580.65.06","","","","PULL_OK","cross-arch (host is arm64): manifest + pull only; a GPU run needs a native amd64 host"
+"12.6.3","nvidia/cuda:12.6.3-base-ubuntu22.04","arm64","amd64+arm64","580.65.06","13.0","12.6.3","version.json","PASS",""
+"12.9.1","nvidia/cuda:12.9.1-base-ubuntu22.04","amd64","amd64+arm64","580.65.06","","","","PULL_OK","cross-arch (host is arm64): manifest + pull only; a GPU run needs a native amd64 host"
+"12.9.1","nvidia/cuda:12.9.1-base-ubuntu22.04","arm64","amd64+arm64","580.65.06","13.0","12.9.1","version.json","PASS",""
+"13.0.2","nvidia/cuda:13.0.2-base-ubuntu22.04","amd64","amd64+arm64","580.65.06","","","","PULL_OK","cross-arch (host is arm64): manifest + pull only; a GPU run needs a native amd64 host"
+"13.0.2","nvidia/cuda:13.0.2-base-ubuntu22.04","arm64","amd64+arm64","580.65.06","13.0","13.0.2","version.json","PASS",""

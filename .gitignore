@@ -1,0 +1,15 @@
+# Generated reports
+cuda-test-reports/
+
+# Local config (copy config/versions.conf to this name for per-machine settings)
+cuda-test-matrix.conf
+
+# Editors / OS
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Packaging
+*.zip

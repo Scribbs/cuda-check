@@ -1,0 +1,36 @@
+name: Lint and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax check (bash -n)
+        run: |
+          for f in scripts/*.sh tests/*.sh tests/mock-bin/*; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
+
+      - name: ShellCheck
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck --version
+          shellcheck -x scripts/*.sh tests/*.sh tests/mock-bin/*
+
+      - name: Offline tests (mock docker, no GPU)
+        run: tests/run-tests.sh
+
+      - name: Smoke test --help and --dry-run
+        run: |
+          scripts/cuda-test-matrix.sh --help
+          scripts/cuda-test-matrix.sh --dry-run --arch all

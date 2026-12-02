@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Mock nvidia-smi for tests (NOT a real tool). Controlled by MOCK_* env vars.
+if [ "${MOCK_NO_GPU:-0}" = 1 ]; then
+  echo "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver." >&2
+  exit 9
+fi
+case "${1:-}" in
+  --query-gpu=name,driver_version)
+    echo "${MOCK_GPU_NAME:-NVIDIA H100 80GB HBM3}, ${MOCK_DRIVER:-570.86.15}" ;;
+  *)
+    cat <<OUT
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI ${MOCK_DRIVER:-570.86.15}   Driver Version: ${MOCK_DRIVER:-570.86.15}   CUDA Version: ${MOCK_DRIVER_MAX_CUDA:-12.8}     |
++-----------------------------------------+------------------------+----------------------+
+OUT
+    ;;
+esac

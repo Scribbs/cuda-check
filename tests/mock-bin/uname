@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Mock uname for tests: MOCK_UNAME_M overrides `uname -m`.
+if [ "${1:-}" = "-m" ] && [ -n "${MOCK_UNAME_M:-}" ]; then echo "$MOCK_UNAME_M"; exit 0; fi
+exec /usr/bin/env -i PATH=/usr/bin:/bin uname "$@"

@@ -1,0 +1,67 @@
+# Runs the real CUDA matrix on SELF-HOSTED runners that have an NVIDIA GPU.
+# GitHub-hosted runners have no GPUs, so this workflow is manual (workflow_dispatch)
+# or on a schedule you enable yourself. Adjust the runner labels to match your runners.
+name: GPU matrix (self-hosted)
+
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: "CUDA versions, comma or space separated (blank = script defaults)"
+        required: false
+        default: ""
+      os:
+        description: "Image OS suffix, e.g. ubuntu22.04, ubuntu24.04, ubi9"
+        required: false
+        default: "ubuntu22.04"
+      type:
+        description: "Image type: base, runtime, devel, cudnn-runtime, cudnn-devel"
+        required: false
+        default: "base"
+  # schedule:
+  #   - cron: "0 6 * * 1"   # weekly, Monday 06:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  gpu-matrix:
+    name: CUDA matrix (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: [self-hosted, linux, X64, gpu]
+          - arch: ARM64
+            runner: [self-hosted, linux, ARM64, gpu]
+    env:
+      # Passed via env (not interpolated into the shell) to avoid script injection.
+      CTM_VERSIONS: ${{ inputs.versions }}
+      CTM_OS: ${{ inputs.os }}
+      CTM_TYPE: ${{ inputs.type }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show host GPU
+        run: nvidia-smi
+
+      - name: Run CUDA test matrix
+        run: scripts/cuda-test-matrix.sh --require-gpu --report-dir "reports-${{ matrix.arch }}"
+
+      - name: Publish report to job summary
+        if: always()
+        run: |
+          for f in reports-${{ matrix.arch }}/*.md; do
+            [ -e "$f" ] && cat "$f" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuda-test-reports-${{ matrix.arch }}
+          path: reports-${{ matrix.arch }}/
+          if-no-files-found: warn
