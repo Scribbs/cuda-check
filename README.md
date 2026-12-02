@@ -71,8 +71,8 @@ This repo grew out of a ~60 line script. The original logic is still recognizabl
 ## Quick start
 
 ```bash
-git clone https://github.com/YOUR-ACCOUNT/cuda-docker-test-matrix.git
-cd cuda-docker-test-matrix
+git clone https://github.com/Scribbs/cuda-check.git
+cd cuda-check
 
 # 1. See what would run - no Docker or GPU needed
 ./scripts/cuda-test-matrix.sh --dry-run

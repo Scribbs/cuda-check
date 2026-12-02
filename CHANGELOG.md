@@ -39,5 +39,5 @@ First release as a full repository. Rewrite of the original single-file script.
 
 Single `bash` script (not versioned in this repo): looped over a hard-coded list of CUDA versions, ran `nvidia-smi` in each image, and wrote Markdown + CSV reports.
 
-[Unreleased]: https://github.com/YOUR-ACCOUNT/cuda-docker-test-matrix/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/YOUR-ACCOUNT/cuda-docker-test-matrix/releases/tag/v2.0.0
+[Unreleased]: https://github.com/Scribbs/cuda-check/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Scribbs/cuda-check/releases/tag/v2.0.0

@@ -5,8 +5,8 @@ Thanks for helping improve CUDA Docker Test Matrix! Bug reports, new OS/arch cov
 ## Quick setup
 
 ```bash
-git clone https://github.com/YOUR-ACCOUNT/cuda-docker-test-matrix.git
-cd cuda-docker-test-matrix
+git clone https://github.com/Scribbs/cuda-check.git
+cd cuda-check
 make check        # bash -n + shellcheck + offline tests
 ```
 
