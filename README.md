@@ -311,7 +311,7 @@ Ideas and PRs welcome - see [CONTRIBUTING.md](CONTRIBUTING.md).
 ```
 cuda-docker-test-matrix/
 ├── README.md
-├── LICENSE                      MIT (placeholder copyright holder: YOUR NAME)
+├── LICENSE                      MIT (copyright: Scribbs)
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── Makefile                     make lint | test | check | run | dry-run
