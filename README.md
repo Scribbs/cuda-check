@@ -309,7 +309,7 @@ Ideas and PRs welcome - see [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Repository layout
 
 ```
-cuda-docker-test-matrix/
+cuda-check/
 ├── README.md
 ├── LICENSE                      MIT (copyright: Scribbs)
 ├── CHANGELOG.md
