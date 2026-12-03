@@ -43,7 +43,7 @@ jobs:
       CTM_OS: ${{ inputs.os }}
       CTM_TYPE: ${{ inputs.type }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Show host GPU
         run: nvidia-smi
